@@ -1,3 +1,32 @@
+/* Remove underline from logo link and ensure clean alignment */
+.header-flex a {
+	text-decoration: none;
+	display: flex;
+	align-items: center;
+}
+/* Header Flex and Image */
+.header-flex {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.header-img {
+	height: 68px;
+	width: 68px;
+	vertical-align: middle;
+}
+
+/* Add Member Button */
+.add-member-btn {
+	margin-top: 24px;
+	display: inline-block;
+}
+
+/* Cancel Button */
+.cancel-btn {
+	background: #6c757d !important;
+	color: #fff !important;
+}
 body { font-family: Arial, sans-serif; background: #f8f9fa; margin: 0; padding: 20px; }
 h3 { color: #007bff; }
 table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 0 2px 8px #eee; }

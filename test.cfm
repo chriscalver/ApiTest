@@ -1,6 +1,9 @@
 <!--- Link to external CSS file --->
 <link rel="stylesheet" type="text/css" href="style.css">
 
+<!--- Department Array --->
+<cfset departmentList = ["IT", "Accounting", "Payroll", "Finance"]>
+
 <!--- API GET: Fetch Brand Data --->
 <cfhttp url="https://www.chriscalver.com/myapp2/api/Brand" method="get" result="brandResult" />
 <cfset brandData = deserializeJSON(brandResult.fileContent) />
@@ -13,9 +16,11 @@
 
 <!--- Brand Table Display --->
 <cfoutput>
-<h1 style="display:flex;align-items:center;gap:16px;">
-    <img src="https://cdn-icons-png.flaticon.com/512/9814/9814108.png" alt="ColdFusion Icon" style="height:100px;width:100px;vertical-align:middle;">
-    Coldfusion Employee API
+<h1 class="header-flex">
+    <a href="#cgi.script_name#" style="text-decoration:none;">
+        <img src="https://cdn-icons-png.flaticon.com/512/9814/9814108.png" alt="ColdFusion Icon" class="header-img">
+    </a>
+    Employee API
 </h1>
 <table border="1" cellpadding="5" cellspacing="0">
     <tr>
@@ -33,9 +38,15 @@
     </tr>
     <cfloop from="1" to="#brandCount#" index="i">
         <cfset brand = brandData[i]>
+    <!--- Use DiceBear Adventurer cartoony avatar for each employee, seeded by name --->
+    <cfset avatarSeed = replace(brand["name"], " ", "-", "all")>
+    <cfset avatarUrl = "https://api.dicebear.com/6.x/adventurer/svg?seed=#avatarSeed#">
         <tr>
-            <!--- Table Data: Move 'name' to the left --->
-            <td>#brand["name"]#</td>
+            <!--- Table Data: Move 'name' to the left and add avatar --->
+            <td>
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="user icon" style="height:20px;width:20px;vertical-align:middle;margin-right:6px;">
+                #brand["name"]#
+            </td>
             <cfloop collection="#brand#" item="col">
                 <cfif col NEQ "name">
                     <td>#brand[col]#</td>
@@ -109,7 +120,7 @@ window.onload = function() {
 <cfif cgi.request_method EQ "POST" and structKeyExists(form, "editId")>
     <button type="button" class="edit-btn" id="addMemberBtn" style="margin-top:24px;" disabled>Add new Member</button>
 <cfelse>
-    <button type="button" class="edit-btn" id="addMemberBtn" style="margin-top:24px;display:inline-block;" onclick="toggleAddMember(true)">Add new Member</button>
+    <button type="button" class="edit-btn add-member-btn" id="addMemberBtn" onclick="toggleAddMember(true)">Add new Member</button>
     <div id="addMemberForm" style="display:none;">
         <h3>Add new Member</h3>
         <form method="post" class="add-form">
@@ -121,7 +132,15 @@ window.onload = function() {
                 </tr>
                 <tr>
                     <td><strong>Department</strong></td>
-                    <td><input type="text" name="category" required></td>
+                    <td>
+                        <cfoutput>
+                        <select name="category" required>
+                            <cfloop array="#departmentList#" index="dept">
+                                <option value="#dept#">#dept#</option>
+                            </cfloop>
+                        </select>
+                        </cfoutput>
+                    </td>
                 </tr>
                 <tr>
                     <td><strong>Is Active</strong></td>
@@ -134,7 +153,7 @@ window.onload = function() {
                 </tr>
             </table>
             <input type="submit" value="Add Brand">
-            <button type="button" class="edit-btn" style="background:#6c757d;" onclick="toggleAddMember(false)">Cancel</button>
+            <button type="button" class="edit-btn cancel-btn" onclick="toggleAddMember(false)">Cancel</button>
         </form>
     </div>
 </cfif>
@@ -151,7 +170,15 @@ window.onload = function() {
             </tr>
             <tr>
                 <td><strong>Department</strong></td>
-                <td><input type="text" name="editCategory" id="editCategory" required></td>
+                <td>
+                    <cfoutput>
+                    <select name="editCategory" id="editCategory" required>
+                        <cfloop array="#departmentList#" index="dept">
+                            <option value="#dept#">#dept#</option>
+                        </cfloop>
+                    </select>
+                    </cfoutput>
+                </td>
             </tr>
             <tr>
                 <td><strong>Is Active</strong></td>
@@ -164,7 +191,7 @@ window.onload = function() {
             </tr>
         </table>
         <input type="submit" value="Save Changes">
-        <button type="button" class="edit-btn" style="background:#6c757d;" onclick="hideEditMember()">Cancel</button>
+    <button type="button" class="edit-btn cancel-btn" onclick="hideEditMember()">Cancel</button>
     </form>
 </div>
 
@@ -187,8 +214,21 @@ window.onload = function() {
     <cflocation url="#cgi.script_name#" addtoken="false">
 </cfif>
 
-<!--- Edit Member Logic (Cancel) --->
-<cfif structKeyExists(form, "editId") and structKeyExists(form, "cancelEdit")>
+
+<!--- Edit Member Logic (Save Changes) --->
+<cfif structKeyExists(form, "editId") and structKeyExists(form, "editName") and structKeyExists(form, "editCategory") and structKeyExists(form, "editIsActive")>
+    <cfset updatedBrand = {
+        "id" = form.editId,
+        "name" = form.editName,
+        "category" = form.editCategory,
+        "isActive" = form.editIsActive
+    }>
+    <cfset updatedBrandJson = serializeJSON(updatedBrand)>
+    <cfhttp url="https://www.chriscalver.com/myapp2/api/Brand?id=#form.editId#" method="put" result="editResult" charset="utf-8">
+        <cfhttpparam type="header" name="accept" value="application/json">
+        <cfhttpparam type="header" name="Content-Type" value="application/json">
+        <cfhttpparam type="body" value="#updatedBrandJson#">
+    </cfhttp>
     <cflocation url="#cgi.script_name#" addtoken="false">
 </cfif>
 
